@@ -10,11 +10,15 @@ const generatedFiles = ["data/claude-usage.json", "assets/claude-models.svg"];
 
 const commitMessage = "chore: refresh Claude Code usage card";
 
+const botName = "claude-usage";
+
+const botEmail = "claude-usage@localhost";
+
 const botIdentity = {
-  GIT_AUTHOR_NAME: "claude-usage",
-  GIT_AUTHOR_EMAIL: "claude-usage@localhost",
-  GIT_COMMITTER_NAME: "claude-usage",
-  GIT_COMMITTER_EMAIL: "claude-usage@localhost",
+  GIT_AUTHOR_NAME: botName,
+  GIT_AUTHOR_EMAIL: botEmail,
+  GIT_COMMITTER_NAME: botName,
+  GIT_COMMITTER_EMAIL: botEmail,
 };
 
 const descriptions: Record<RefreshOutcome, string> = {
@@ -48,6 +52,21 @@ export const refresh = ({ repositoryRoot, generator, environment }: RefreshOptio
 
   const rebaseInProgress = (): boolean => existsSync(git("rev-parse", "--path-format=absolute", "--git-path", "rebase-merge"));
 
+  const linesOf = (...args: string[]): string[] => git(...args).split("\n").filter((line) => line.length > 0);
+
+  const assertOnlyOwnChanges = (): void => {
+    const bot = `${botName} <${botEmail}>`;
+    const strangers = new Set(linesOf("log", "--format=%an <%ae>%n%cn <%ce>", "origin/main..HEAD").filter((identity) => identity !== bot));
+    if (strangers.size > 0) {
+      throw new Error(`refresh.ts pushes only commits by ${bot}, and origin/main..HEAD also has commits by ${[...strangers].join(", ")}.`);
+    }
+
+    const others = linesOf("diff", "--name-only", "origin/main", "HEAD").filter((file) => !generatedFiles.includes(file));
+    if (others.length > 0) {
+      throw new Error(`refresh.ts pushes only ${generatedFiles.join(" and ")}, and origin/main..HEAD also changes ${others.join(", ")}.`);
+    }
+  };
+
   const branch = currentBranch();
   if (branch !== "main") throw new Error(`refresh.ts runs only on main, and the clone is on ${branch}.`);
 
@@ -68,7 +87,10 @@ export const refresh = ({ repositoryRoot, generator, environment }: RefreshOptio
   if (committed) git("commit", "--quiet", "--message", commitMessage);
 
   const ahead = Number(git("rev-list", "--count", "origin/main..HEAD"));
-  if (ahead > 0) git("push", "--quiet", "origin", "HEAD:main");
+  if (ahead > 0) {
+    assertOnlyOwnChanges();
+    git("push", "--quiet", "origin", "HEAD:main");
+  }
 
   if (committed) return "committed";
   return ahead > 0 ? "pushed-earlier" : "unchanged";

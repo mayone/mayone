@@ -18,8 +18,21 @@ const seedIdentity = {
   GIT_COMMITTER_EMAIL: "seed@example.com",
 };
 
-const git = (cwd: string, ...args: string[]): string =>
-  execFileSync("git", args, { cwd, env: { ...isolated, ...seedIdentity }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const botIdentity = {
+  GIT_AUTHOR_NAME: "claude-usage",
+  GIT_AUTHOR_EMAIL: "claude-usage@localhost",
+  GIT_COMMITTER_NAME: "claude-usage",
+  GIT_COMMITTER_EMAIL: "claude-usage@localhost",
+};
+
+const gitAs =
+  (identity: Record<string, string>) =>
+  (cwd: string, ...args: string[]): string =>
+    execFileSync("git", args, { cwd, env: { ...isolated, ...identity }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+const git = gitAs(seedIdentity);
+
+const botGit = gitAs(botIdentity);
 
 const repos = (context: TestContext): Repos => {
   const root = mkdtempSync(join(tmpdir(), "claude-usage-refresh-"));
@@ -172,6 +185,32 @@ test("keeps an unrelated edit and stops", (context) => {
   assert.equal(git(r.remote, "rev-parse", "main"), before);
 });
 
+// Equivalence Class: clone holds a commit by someone other than claude-usage — refused, nothing pushed
+test("refuses to push a commit it did not make", (context) => {
+  const r = repos(context);
+  const before = git(r.remote, "rev-parse", "main");
+  writeFileSync(join(r.clone, "data", "claude-usage.json"), "ledger by hand\n");
+  git(r.clone, "commit", "--quiet", "--all", "--message", "by hand");
+  assert.throws(
+    () => refresh({ repositoryRoot: r.clone, generator: writes("ledger v1\n", "card v1\n"), environment: isolated }),
+    /only commits by claude-usage/,
+  );
+  assert.equal(git(r.remote, "rev-parse", "main"), before);
+});
+
+// Equivalence Class: clone holds a claude-usage commit that changes another file — refused, nothing pushed
+test("refuses to push a file other than the card and the ledger", (context) => {
+  const r = repos(context);
+  const before = git(r.remote, "rev-parse", "main");
+  writeFileSync(join(r.clone, "README.md"), "# by the bot\n");
+  botGit(r.clone, "commit", "--quiet", "--all", "--message", "bot touches README");
+  assert.throws(
+    () => refresh({ repositoryRoot: r.clone, generator: writes("ledger v1\n", "card v1\n"), environment: isolated }),
+    /only data\/claude-usage\.json and assets\/claude-models\.svg/,
+  );
+  assert.equal(git(r.remote, "rev-parse", "main"), before);
+});
+
 // Equivalence Class: commit left behind while main changed the same generated file — rebase aborted, clone stays on its commit
 test("aborts the rebase when main changed the same file", (context) => {
   const r = repos(context);
@@ -181,4 +220,16 @@ test("aborts the rebase when main changed the same file", (context) => {
   assert.throws(() => refresh({ repositoryRoot: r.clone, generator: writes("ledger v3\n", "card v3\n"), environment: isolated }));
   assert.equal(git(r.clone, "rev-parse", "HEAD"), left);
   assert.equal(existsSync(git(r.clone, "rev-parse", "--path-format=absolute", "--git-path", "rebase-merge")), false);
+});
+
+// Equivalence Class: clone reset to origin/main after a rebase conflict, as the README says — next run commits and pushes as claude-usage
+test("runs again after the clone is reset to origin/main", (context) => {
+  const r = repos(context);
+  refreshWithBrokenPush(r, writes("ledger v1\n", "card v1\n"));
+  seedCommit(r, "data/claude-usage.json", "ledger v2\n");
+  assert.throws(() => refresh({ repositoryRoot: r.clone, generator: writes("ledger v3\n", "card v3\n"), environment: isolated }));
+  git(r.clone, "reset", "--quiet", "--keep", "origin/main");
+  assert.equal(refresh({ repositoryRoot: r.clone, generator: writes("ledger v3\n", "card v3\n"), environment: isolated }), "committed");
+  assert.equal(git(r.remote, "show", "main:data/claude-usage.json"), "ledger v3");
+  assert.equal(commitOf(r.remote, "main").committer, "claude-usage <claude-usage@localhost>");
 });
