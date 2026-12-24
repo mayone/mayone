@@ -57,25 +57,94 @@
       },
       "2026-11-23": {
         "claude-fable-5-2": {
-          "requests": 233,
-          "inputTokens": 480,
-          "outputTokens": 568183,
-          "cacheReadTokens": 62503292,
-          "cacheCreationTokens": 1511868
+          "requests": 255,
+          "inputTokens": 526,
+          "outputTokens": 597105,
+          "cacheReadTokens": 71960642,
+          "cacheCreationTokens": 1551064
         },
         "claude-haiku-5-5": {
-          "requests": 10,
-          "inputTokens": 20,
-          "outputTokens": 74292,
-          "cacheReadTokens": 211464,
-          "cacheCreationTokens": 145228
+          "requests": 15,
+          "inputTokens": 32,
+          "outputTokens": 83818,
+          "cacheReadTokens": 247564,
+          "cacheCreationTokens": 189343
         },
         "claude-opus-5-5": {
-          "requests": 540,
-          "inputTokens": 1090,
-          "outputTokens": 885554,
-          "cacheReadTokens": 73275000,
-          "cacheCreationTokens": 2025495
+          "requests": 2202,
+          "inputTokens": 4466,
+          "outputTokens": 3954553,
+          "cacheReadTokens": 336863634,
+          "cacheCreationTokens": 8678247
+        }
+      },
+      "2026-11-30": {
+        "claude-fable-5-2": {
+          "requests": 943,
+          "inputTokens": 1944,
+          "outputTokens": 2318995,
+          "cacheReadTokens": 422522401,
+          "cacheCreationTokens": 7110727
+        },
+        "claude-haiku-5-5": {
+          "requests": 31,
+          "inputTokens": 62,
+          "outputTokens": 14912,
+          "cacheReadTokens": 1176666,
+          "cacheCreationTokens": 130513
+        },
+        "claude-opus-5-5": {
+          "requests": 1088,
+          "inputTokens": 2216,
+          "outputTokens": 1843396,
+          "cacheReadTokens": 170745462,
+          "cacheCreationTokens": 5380751
+        },
+        "claude-sonnet-5-5": {
+          "requests": 20,
+          "inputTokens": 40,
+          "outputTokens": 12656,
+          "cacheReadTokens": 672876,
+          "cacheCreationTokens": 190544
+        }
+      },
+      "2026-12-07": {
+        "claude-fable-5-2": {
+          "requests": 381,
+          "inputTokens": 776,
+          "outputTokens": 756263,
+          "cacheReadTokens": 199961754,
+          "cacheCreationTokens": 1909003
+        },
+        "claude-haiku-5-5": {
+          "requests": 3,
+          "inputTokens": 6,
+          "outputTokens": 2165,
+          "cacheReadTokens": 15989,
+          "cacheCreationTokens": 32597
+        },
+        "claude-opus-5-5": {
+          "requests": 819,
+          "inputTokens": 1698,
+          "outputTokens": 1799909,
+          "cacheReadTokens": 184149514,
+          "cacheCreationTokens": 7430713
+        }
+      },
+      "2026-12-21": {
+        "claude-opus-5-5": {
+          "requests": 42,
+          "inputTokens": 90,
+          "outputTokens": 155555,
+          "cacheReadTokens": 8412706,
+          "cacheCreationTokens": 640144
+        },
+        "claude-opus-5-6": {
+          "requests": 197,
+          "inputTokens": 402,
+          "outputTokens": 393492,
+          "cacheReadTokens": 36733239,
+          "cacheCreationTokens": 1940596
         }
       }
     }
