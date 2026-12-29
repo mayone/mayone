@@ -133,18 +133,18 @@
       },
       "2026-12-21": {
         "claude-opus-5-5": {
-          "requests": 42,
-          "inputTokens": 90,
-          "outputTokens": 155555,
-          "cacheReadTokens": 8412706,
-          "cacheCreationTokens": 640144
+          "requests": 116,
+          "inputTokens": 252,
+          "outputTokens": 364056,
+          "cacheReadTokens": 30085934,
+          "cacheCreationTokens": 1319502
         },
         "claude-opus-5-6": {
-          "requests": 197,
-          "inputTokens": 402,
-          "outputTokens": 393492,
-          "cacheReadTokens": 36733239,
-          "cacheCreationTokens": 1940596
+          "requests": 242,
+          "inputTokens": 498,
+          "outputTokens": 546009,
+          "cacheReadTokens": 47528784,
+          "cacheCreationTokens": 2281491
         }
       }
     }
