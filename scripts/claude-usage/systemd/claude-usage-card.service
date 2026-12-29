@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh the Claude Code usage card of mayone/mayone
+
+[Service]
+Type=oneshot
+WorkingDirectory=%S/claude-usage-card/mayone
+Environment=PATH=%h/.local/share/mise/installs/node/lts/bin:/run/current-system/sw/bin:/usr/bin:/bin
+ExecStart=%h/.local/share/mise/installs/node/lts/bin/node scripts/claude-usage/refresh.ts
+TimeoutStartSec=10min
+Restart=on-failure
+RestartSec=15min
+RestartSteps=4
+RestartMaxDelaySec=4h

@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh the Claude Code usage card of mayone/mayone every day
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
