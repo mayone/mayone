@@ -8,10 +8,10 @@ A systemd user timer runs `refresh.ts` once a day in a clone kept only for it, `
 
 1. Stops unless the clone is on `main`.
 2. Restores `data/claude-usage.json` and `assets/claude-models.svg` to the committed version, dropping anything an interrupted run left behind.
-3. Rebases the clone onto `origin/main`. A conflicting rebase is aborted and the run fails.
+3. Rebases the clone onto `origin/main`. If the rebase conflicts, it is aborted and the clone's own refresh commits are dropped: the next steps recompute both files on top of `main`. The run fails instead when the clone holds any other commit.
 4. Runs the generator in its own process, so a change merged to `main` is already in use.
 5. Commits the two files when either changed.
-6. Pushes `HEAD` to `main` when the clone is ahead, including a commit left by an earlier run whose push failed. Before pushing it checks that every commit it is about to push was made by `claude-usage` and changes only those two files, and fails otherwise. It never force-pushes.
+6. Pushes `HEAD` to `main` when the clone is ahead, including a commit left by an earlier run whose push failed. Before pushing it checks that every commit it is about to push carries the `claude-usage` identity and changes only those two files, and fails otherwise. It never force-pushes.
 
 The commits are authored and committed by `claude-usage <claude-usage@localhost>`, an address tied to no GitHub account, so they do not count as profile contributions.
 
@@ -42,14 +42,14 @@ systemctl --user start claude-usage-card.service
 
 ### When a run keeps failing
 
-If the journal shows that the rebase onto `origin/main` failed (`could not apply …`), the clone holds a refresh commit that conflicts with a change on `main`. Drop the clone's own commits and run again:
+If the journal says `refresh.ts pushes only …`, the clone holds a commit made by hand. Drop the clone's own commits and run again:
 
 ```sh
 git -C ~/.local/state/claude-usage-card/mayone reset --keep origin/main
 systemctl --user start claude-usage-card.service
 ```
 
-This loses nothing while the transcripts are still on disk: the run recomputes both files from them, and the ledger keeps the larger value of each cell. Do not rebase or commit by hand in the clone; `refresh.ts` refuses to push a commit it did not make.
+This loses nothing while the transcripts are still on disk: the run recomputes both files from them, and the ledger keeps the larger value of each cell. Do not rebase or commit by hand in the clone: a commit made there carries the `claude-usage` identity set at install, so `refresh.ts` pushes it if it changes only the two files.
 
 After the unit files change on `main` and the clone has pulled them, reload systemd:
 

@@ -61,7 +61,8 @@ export const refresh = ({ repositoryRoot, generator, environment }: RefreshOptio
       throw new Error(`refresh.ts pushes only commits by ${bot}, and origin/main..HEAD also has commits by ${[...strangers].join(", ")}.`);
     }
 
-    const others = linesOf("diff", "--name-only", "origin/main", "HEAD").filter((file) => !generatedFiles.includes(file));
+    const changed = new Set(linesOf("log", "-m", "--name-only", "--format=", "origin/main..HEAD"));
+    const others = [...changed].filter((file) => !generatedFiles.includes(file));
     if (others.length > 0) {
       throw new Error(`refresh.ts pushes only ${generatedFiles.join(" and ")}, and origin/main..HEAD also changes ${others.join(", ")}.`);
     }
@@ -75,8 +76,10 @@ export const refresh = ({ repositoryRoot, generator, environment }: RefreshOptio
   try {
     git("pull", "--quiet", "--rebase", "origin", "main");
   } catch (error) {
-    if (rebaseInProgress()) git("rebase", "--abort");
-    throw error;
+    if (!rebaseInProgress()) throw error;
+    git("rebase", "--abort");
+    assertOnlyOwnChanges();
+    git("reset", "--quiet", "--keep", "origin/main");
   }
 
   const [command, ...args] = generator;
